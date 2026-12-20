@@ -91,3 +91,85 @@ mail foo@ref bar
 .
 <p>mail foo@ref bar</p>
 ````````````````````````````````
+
+### Support for @scheme link destinations, including Doxygen @ref
+
+```````````````````````````````` example
+[click here](@ref Foo)
+.
+<p><a href="ref:Foo">click here</a></p>
+````````````````````````````````
+
+```````````````````````````````` example
+[the paper](@x-scheme knuth84)
+.
+<p><a href="x-scheme:knuth84">the paper</a></p>
+````````````````````````````````
+
+```````````````````````````````` example
+[member](@ref Foo_t.property.lol)
+.
+<p><a href="ref:Foo_t.property.lol">member</a></p>
+````````````````````````````````
+
+A title still works after the @scheme.
+
+```````````````````````````````` example
+[click](@ref Foo "Some title")
+.
+<p><a href="ref:Foo" title="Some title">click</a></p>
+````````````````````````````````
+
+Angle-bracket destinations are not subject the @scheme logic.
+
+```````````````````````````````` example
+[click](<@ref Foo>)
+.
+<p><a href="@ref%20Foo">click</a></p>
+````````````````````````````````
+
+The scheme form needs no directive handling.
+
+```````````````````````````````` example
+[click](ref:Foo)
+.
+<p><a href="ref:Foo">click</a></p>
+````````````````````````````````
+
+Schemes are not limited to Doxygen directives (in fact, there's no relationship).
+
+```````````````````````````````` example
+[click](@x-hm 90127310)
+.
+<p><a href="x-hm:90127310">click</a></p>
+````````````````````````````````
+
+An @scheme without a URI path is not turned into a URI.
+
+```````````````````````````````` example
+[click](@ref )
+.
+<p><a href="@ref">click</a></p>
+````````````````````````````````
+
+```````````````````````````````` example
+[click](@ref)
+.
+<p><a href="@ref">click</a></p>
+````````````````````````````````
+
+```````````````````````````````` example
+[x]
+
+[x]: @ref abc.abc/1
+.
+<p><a href="ref:abc.abc/1">x</a></p>
+````````````````````````````````
+
+```````````````````````````````` example
+[x]
+
+[x]: @ref
+.
+<p><a href="@ref">x</a></p>
+````````````````````````````````
