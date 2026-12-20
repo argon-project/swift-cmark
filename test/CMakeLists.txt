@@ -63,6 +63,11 @@ if(Python3_Interpreter_FOUND)
                                                          --spec "${CMAKE_CURRENT_SOURCE_DIR}/extensions.txt"
                                                          --program "$<TARGET_FILE:cmark-gfm>"
                                                          --extensions "table strikethrough autolink tagfilter footnotes tasklist")
+  add_test(NAME extensions_doxygen_inline
+           COMMAND "$<TARGET_FILE:Python3::Interpreter>" "${CMAKE_CURRENT_SOURCE_DIR}/spec_tests.py"
+                                                         --spec "${CMAKE_CURRENT_SOURCE_DIR}/extensions-doxygen-inline.txt"
+                                                         --program "$<TARGET_FILE:cmark-gfm> --link-at-schemes"
+                                                         --extensions "doxygeninline")
 
   add_test(NAME roundtrip_extensions_executable
            COMMAND "$<TARGET_FILE:Python3::Interpreter>" "${CMAKE_CURRENT_SOURCE_DIR}/roundtrip_tests.py"
