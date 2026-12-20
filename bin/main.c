@@ -13,6 +13,7 @@
 #include "registry.h"
 
 #include <cmark-gfm-core-extensions.h>
+#include <cmark-doxygen-extensions.h>
 
 #if defined(__OpenBSD__)
 #  include <sys/param.h>
@@ -146,6 +147,7 @@ int main(int argc, char *argv[]) {
 #endif
 
   cmark_gfm_core_extensions_ensure_registered();
+  cmark_doxygen_extensions_ensure_registered();
 
 #ifdef USE_PLEDGE
   if (pledge("stdio rpath", NULL) != 0) {
