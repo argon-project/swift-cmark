@@ -3,8 +3,8 @@
 #include "ext_scanners.h"
 #include <stdlib.h>
 
-bufsize_t _ext_scan_at(bufsize_t (*scanner)(const unsigned char *),
-                       unsigned char *ptr, int len, bufsize_t offset) {
+bufsize_t _ext_scan_at(bufsize_t (*scanner)(const unsigned char *, void *),
+                       unsigned char *ptr, int len, bufsize_t offset, void *ctx) {
   bufsize_t res;
 
   if (ptr == NULL || offset >= len) {
@@ -13,14 +13,15 @@ bufsize_t _ext_scan_at(bufsize_t (*scanner)(const unsigned char *),
     unsigned char lim = ptr[len];
 
     ptr[len] = '\0';
-    res = scanner(ptr + offset);
+    res = scanner(ptr + offset, ctx);
     ptr[len] = lim;
   }
 
   return res;
 }
 
-bufsize_t _scan_table_start(const unsigned char *p) {
+bufsize_t _scan_table_start(const unsigned char *p, void *ctx) {
+  (void)ctx;
   const unsigned char *marker = NULL;
   const unsigned char *start = p;
 
@@ -219,7 +220,8 @@ bufsize_t _scan_table_start(const unsigned char *p) {
   }
 }
 
-bufsize_t _scan_table_cell(const unsigned char *p) {
+bufsize_t _scan_table_cell(const unsigned char *p, void *ctx) {
+  (void)ctx;
   const unsigned char *marker = NULL;
   const unsigned char *start = p;
 
@@ -463,7 +465,8 @@ bufsize_t _scan_table_cell(const unsigned char *p) {
   }
 }
 
-bufsize_t _scan_table_cell_end(const unsigned char *p) {
+bufsize_t _scan_table_cell_end(const unsigned char *p, void *ctx) {
+  (void)ctx;
   const unsigned char *start = p;
 
   {
@@ -497,7 +500,8 @@ bufsize_t _scan_table_cell_end(const unsigned char *p) {
   }
 }
 
-bufsize_t _scan_table_row_end(const unsigned char *p) {
+bufsize_t _scan_table_row_end(const unsigned char *p, void *ctx) {
+  (void)ctx;
   const unsigned char *marker = NULL;
   const unsigned char *start = p;
 
@@ -574,7 +578,8 @@ bufsize_t _scan_table_row_end(const unsigned char *p) {
   }
 }
 
-bufsize_t _scan_tasklist(const unsigned char *p) {
+bufsize_t _scan_tasklist(const unsigned char *p, void *ctx) {
+  (void)ctx;
   const unsigned char *marker = NULL;
   const unsigned char *start = p;
 
@@ -877,3 +882,363 @@ bufsize_t _scan_tasklist(const unsigned char *p) {
     { return (bufsize_t)(p - start); }
   }
 }
+
+// Scans an inline Doxygen directive.
+// Returns number of chars matched;.
+bufsize_t _scan_inline_doxygen_directive(const unsigned char *p, void* ctx)
+{
+  const unsigned char *marker = NULL;
+  const unsigned char *start = p;
+  const unsigned char *name_end = NULL;
+  const unsigned char *arg_start = NULL;
+
+#line 531 "ext_scanners.c"
+const unsigned char *yyt1;
+const unsigned char *yyt2;
+#line 106 "ext_scanners.re"
+
+
+#line 537 "ext_scanners.c"
+{
+  unsigned char yych;
+  unsigned int yyaccept = 0;
+  yych = *p;
+  switch (yych) {
+    case '@':
+    case '\\': goto yy55;
+    default: goto yy53;
+  }
+yy53:
+  ++p;
+yy54:
+#line 113 "ext_scanners.re"
+  { return 0; }
+#line 552 "ext_scanners.c"
+yy55:
+  yyaccept = 0;
+  yych = *(marker = ++p);
+  switch (yych) {
+    case 'A':
+    case 'P':
+    case 'a':
+    case 'p': goto yy56;
+    case 'C':
+    case 'c': goto yy58;
+    case 'E':
+    case 'e': goto yy59;
+    case 'R':
+    case 'r': goto yy60;
+    default: goto yy54;
+  }
+yy56:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ':
+      yyt1 = p;
+      goto yy61;
+    default: goto yy57;
+  }
+yy57:
+  p = marker;
+  if (yyaccept == 0) goto yy54;
+  else goto yy66;
+yy58:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ':
+      yyt1 = p;
+      goto yy61;
+    case 'I':
+    case 'i': goto yy62;
+    default: goto yy57;
+  }
+yy59:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ':
+      yyt1 = p;
+      goto yy61;
+    case 'M':
+    case 'm': goto yy56;
+    default: goto yy57;
+  }
+yy60:
+  yych = *++p;
+  switch (yych) {
+    case 'E':
+    case 'e': goto yy63;
+    default: goto yy57;
+  }
+yy61:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy61;
+    case '!':
+    case '.':
+    case '/':
+    case ':':
+    case '?':
+      yyt2 = p;
+      goto yy64;
+    case '0':
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+    case 'A':
+    case 'B':
+    case 'C':
+    case 'D':
+    case 'E':
+    case 'F':
+    case 'G':
+    case 'H':
+    case 'I':
+    case 'J':
+    case 'K':
+    case 'L':
+    case 'M':
+    case 'N':
+    case 'O':
+    case 'P':
+    case 'Q':
+    case 'R':
+    case 'S':
+    case 'T':
+    case 'U':
+    case 'V':
+    case 'W':
+    case 'X':
+    case 'Y':
+    case 'Z':
+    case '_':
+    case 'a':
+    case 'b':
+    case 'c':
+    case 'd':
+    case 'e':
+    case 'f':
+    case 'g':
+    case 'h':
+    case 'i':
+    case 'j':
+    case 'k':
+    case 'l':
+    case 'm':
+    case 'n':
+    case 'o':
+    case 'p':
+    case 'q':
+    case 'r':
+    case 's':
+    case 't':
+    case 'u':
+    case 'v':
+    case 'w':
+    case 'x':
+    case 'y':
+    case 'z':
+      yyt2 = p;
+      goto yy65;
+    default: goto yy57;
+  }
+yy62:
+  yych = *++p;
+  switch (yych) {
+    case 'T':
+    case 't': goto yy67;
+    default: goto yy57;
+  }
+yy63:
+  yych = *++p;
+  switch (yych) {
+    case 'F':
+    case 'f': goto yy56;
+    default: goto yy57;
+  }
+yy64:
+  yych = *++p;
+  switch (yych) {
+    case '!':
+    case '.':
+    case '/':
+    case ':':
+    case '?': goto yy64;
+    case '0':
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+    case 'A':
+    case 'B':
+    case 'C':
+    case 'D':
+    case 'E':
+    case 'F':
+    case 'G':
+    case 'H':
+    case 'I':
+    case 'J':
+    case 'K':
+    case 'L':
+    case 'M':
+    case 'N':
+    case 'O':
+    case 'P':
+    case 'Q':
+    case 'R':
+    case 'S':
+    case 'T':
+    case 'U':
+    case 'V':
+    case 'W':
+    case 'X':
+    case 'Y':
+    case 'Z':
+    case '_':
+    case 'a':
+    case 'b':
+    case 'c':
+    case 'd':
+    case 'e':
+    case 'f':
+    case 'g':
+    case 'h':
+    case 'i':
+    case 'j':
+    case 'k':
+    case 'l':
+    case 'm':
+    case 'n':
+    case 'o':
+    case 'p':
+    case 'q':
+    case 'r':
+    case 's':
+    case 't':
+    case 'u':
+    case 'v':
+    case 'w':
+    case 'x':
+    case 'y':
+    case 'z': goto yy65;
+    default: goto yy57;
+  }
+yy65:
+  yyaccept = 1;
+  yych = *(marker = ++p);
+  switch (yych) {
+    case '!':
+    case '.':
+    case '/':
+    case ':':
+    case '?': goto yy64;
+    case '0':
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+    case 'A':
+    case 'B':
+    case 'C':
+    case 'D':
+    case 'E':
+    case 'F':
+    case 'G':
+    case 'H':
+    case 'I':
+    case 'J':
+    case 'K':
+    case 'L':
+    case 'M':
+    case 'N':
+    case 'O':
+    case 'P':
+    case 'Q':
+    case 'R':
+    case 'S':
+    case 'T':
+    case 'U':
+    case 'V':
+    case 'W':
+    case 'X':
+    case 'Y':
+    case 'Z':
+    case '_':
+    case 'a':
+    case 'b':
+    case 'c':
+    case 'd':
+    case 'e':
+    case 'f':
+    case 'g':
+    case 'h':
+    case 'i':
+    case 'j':
+    case 'k':
+    case 'l':
+    case 'm':
+    case 'n':
+    case 'o':
+    case 'p':
+    case 'q':
+    case 'r':
+    case 's':
+    case 't':
+    case 'u':
+    case 'v':
+    case 'w':
+    case 'x':
+    case 'y':
+    case 'z': goto yy65;
+    default: goto yy66;
+  }
+yy66:
+  name_end = yyt1;
+  arg_start = yyt2;
+#line 108 "ext_scanners.re"
+  {
+      ((inline_doxygen_directive*)ctx)->name_end = (bufsize_t)(name_end - start);
+      ((inline_doxygen_directive*)ctx)->arg_start = (bufsize_t)(arg_start - start);
+      return (bufsize_t)(p - start);
+    }
+#line 868 "ext_scanners.c"
+yy67:
+  yych = *++p;
+  switch (yych) {
+    case 'E':
+    case 'e': goto yy56;
+    default: goto yy57;
+  }
+}
+#line 114 "ext_scanners.re"
+
+}
+

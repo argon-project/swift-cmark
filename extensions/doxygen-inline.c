@@ -1,0 +1,134 @@
+#include <stdbool.h>
+#include <stddef.h>
+#include <string.h>
+
+#include "doxygen-inline.h"
+#include "ext_scanners.h"
+#include <parser.h>
+#include <utf8.h>
+
+#if defined(_WIN32)
+#define strncasecmp _strnicmp
+#else
+#include <strings.h>
+#endif
+
+static const char* autolink_directives[] = {
+  "ref",
+  "cite"
+};
+
+static inline bool is_inline_autolink_directive(unsigned char *p, bufsize_t len) {
+  for (unsigned int i = 0; i < sizeof(autolink_directives)/sizeof(autolink_directives[0]); i += 1) {
+    if ((bufsize_t)strlen(autolink_directives[i]) == len && memcmp(autolink_directives[i], p, len) == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+static inline bool is_inline_code_directive(unsigned char *p, bufsize_t len) {
+  switch (*p) {
+    case 'p':
+    case 'c':
+      return len == 1;
+    default:
+      return false;
+  }
+}
+
+static cmark_node *directive_match(cmark_parser *parser, cmark_node *parent,
+                                   cmark_inline_parser *inline_parser) {
+  (void)parent;
+  cmark_chunk *chunk = cmark_inline_parser_get_chunk(inline_parser);
+  int offset = cmark_inline_parser_get_offset(inline_parser);
+  inline_doxygen_directive directive = { 0 };
+
+  bufsize_t len = scan_inline_doxygen_directive(chunk->data, chunk->len, offset, &directive);
+  if (len == 0) {
+    return NULL;
+  }
+
+  unsigned char *name = chunk->data + offset + 1;
+  bufsize_t name_len = directive.name_end - 1;
+  bufsize_t arg_len = len - directive.arg_start;
+
+  int start_column = cmark_inline_parser_get_column(inline_parser);
+  cmark_inline_parser_set_offset(inline_parser, offset + len);
+
+  cmark_chunk arg = cmark_chunk_dup(chunk, offset + directive.arg_start, arg_len);
+  int line = cmark_inline_parser_get_line(inline_parser);
+  int end_column = cmark_inline_parser_get_column(inline_parser) - 1;
+
+  cmark_node *node;
+  if (is_inline_code_directive(name, name_len)) {
+    node = cmark_node_new_with_mem(CMARK_NODE_CODE, parser->mem);
+    node->as.literal = arg;
+  } else {
+    if (is_inline_autolink_directive(name, name_len)) {
+      cmark_strbuf url;
+      cmark_strbuf_init(parser->mem, &url, name_len + 1 + arg_len);
+      cmark_strbuf_put(&url, name, name_len);
+      cmark_strbuf_putc(&url, ':');
+      cmark_strbuf_put(&url, chunk->data + offset + directive.arg_start, arg_len);
+
+      node = cmark_node_new_with_mem(CMARK_NODE_LINK, parser->mem);
+      node->as.link.url = cmark_chunk_buf_detach(&url);
+      node->as.link.title = cmark_chunk_literal("");
+    } else {
+      node = cmark_node_new_with_mem(CMARK_NODE_EMPH, parser->mem);
+    }
+
+    cmark_node *text = cmark_node_new_with_mem(CMARK_NODE_TEXT, parser->mem);
+    text->as.literal = arg;
+    text->start_line = text->end_line = line;
+    text->start_column = start_column;
+    text->end_column = end_column;
+    cmark_node_append_child(node, text);
+  }
+
+  node->start_line = node->end_line = line;
+  node->start_column = start_column;
+  node->end_column = end_column;
+
+  return node;
+}
+
+static cmark_node *match(cmark_syntax_extension *ext, cmark_parser *parser,
+                         cmark_node *parent, unsigned char c,
+                         cmark_inline_parser *inline_parser) {
+  if (cmark_inline_parser_in_bracket(inline_parser, 0) ||
+      cmark_inline_parser_in_bracket(inline_parser, 1) ||
+      cmark_inline_parser_in_bracket(inline_parser, 2)) {
+    return NULL;
+  }
+
+  if (c == '@' || c == '\\') {
+    cmark_chunk *chunk = cmark_inline_parser_get_chunk(inline_parser);
+    int offset = cmark_inline_parser_get_offset(inline_parser);
+    if (offset > 0 && cmark_isalnum(chunk->data[offset - 1])) {
+      return NULL;
+    }
+    return directive_match(parser, parent, inline_parser);
+  }
+
+  return NULL;
+
+  // note that we could end up re-consuming something already a
+  // part of an inline, because we don't track when the last
+  // inline was finished in inlines.c.
+}
+
+cmark_syntax_extension *create_doxygen_inline_extension(void) {
+  cmark_syntax_extension *ext = cmark_syntax_extension_new("doxygeninline");
+  cmark_llist *special_chars = NULL;
+
+  cmark_syntax_extension_set_match_inline_func(ext, match);
+
+  cmark_mem *mem = cmark_get_default_mem_allocator();
+  special_chars = cmark_llist_append(mem, special_chars, (void *)'@');
+  special_chars = cmark_llist_append(mem, special_chars, (void *)'\\');
+  cmark_syntax_extension_set_special_inline_chars(ext, special_chars);
+
+  return ext;
+}

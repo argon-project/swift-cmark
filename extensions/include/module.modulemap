@@ -3,3 +3,6 @@ module cmark_gfm_extensions {
   header "cmark-gfm-core-extensions.h"
 }
 
+module cmark_doxygen_extensions {
+  header "cmark-doxygen-extensions.h"
+}

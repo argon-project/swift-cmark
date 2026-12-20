@@ -1,10 +1,9 @@
-/*!re2c re2c:flags:no-debug-info = 1; */
-/*!re2c re2c:indent:string = '  '; */
+
 
 #include <stdlib.h>
 #include "ext_scanners.h"
 
-bufsize_t _ext_scan_at(bufsize_t (*scanner)(const unsigned char *), unsigned char *ptr, int len, bufsize_t offset)
+bufsize_t _ext_scan_at(bufsize_t (*scanner)(const unsigned char *, void *), unsigned char *ptr, int len, bufsize_t offset, void *ctx)
 {
 	bufsize_t res;
 
@@ -14,7 +13,7 @@ bufsize_t _ext_scan_at(bufsize_t (*scanner)(const unsigned char *), unsigned cha
 	  unsigned char lim = ptr[len];
 
 	  ptr[len] = '\0';
-	  res = scanner(ptr + offset);
+	  res = scanner(ptr + offset, ctx);
 	  ptr[len] = lim;
         }
 
@@ -37,8 +36,9 @@ bufsize_t _ext_scan_at(bufsize_t (*scanner)(const unsigned char *), unsigned cha
   tasklist = spacechar*("-"|"+"|"*"|[0-9]+.)spacechar+("[ ]"|"[x]")spacechar+;
 */
 
-bufsize_t _scan_table_start(const unsigned char *p)
+bufsize_t _scan_table_start(const unsigned char *p, void* ctx)
 {
+  (void)ctx;
   const unsigned char *marker = NULL;
   const unsigned char *start = p;
   /*!re2c
@@ -49,8 +49,9 @@ bufsize_t _scan_table_start(const unsigned char *p)
   */
 }
 
-bufsize_t _scan_table_cell(const unsigned char *p)
+bufsize_t _scan_table_cell(const unsigned char *p, void* ctx)
 {
+  (void)ctx;
   const unsigned char *marker = NULL;
   const unsigned char *start = p;
   /*!re2c
@@ -62,8 +63,9 @@ bufsize_t _scan_table_cell(const unsigned char *p)
   */
 }
 
-bufsize_t _scan_table_cell_end(const unsigned char *p)
+bufsize_t _scan_table_cell_end(const unsigned char *p, void* ctx)
 {
+  (void)ctx;
   const unsigned char *start = p;
   /*!re2c
     [|] spacechar* { return (bufsize_t)(p - start); }
@@ -71,8 +73,9 @@ bufsize_t _scan_table_cell_end(const unsigned char *p)
   */
 }
 
-bufsize_t _scan_table_row_end(const unsigned char *p)
+bufsize_t _scan_table_row_end(const unsigned char *p, void* ctx)
 {
+  (void)ctx;
   const unsigned char *marker = NULL;
   const unsigned char *start = p;
   /*!re2c
@@ -81,12 +84,32 @@ bufsize_t _scan_table_row_end(const unsigned char *p)
   */
 }
 
-bufsize_t _scan_tasklist(const unsigned char *p)
+bufsize_t _scan_tasklist(const unsigned char *p, void* ctx)
 {
+  (void)ctx;
   const unsigned char *marker = NULL;
   const unsigned char *start = p;
   /*!re2c
     tasklist { return (bufsize_t)(p - start); }
+    * { return 0; }
+  */
+}
+
+// Scans an inline Doxygen directive.
+// Returns number of chars matched;.
+bufsize_t _scan_inline_doxygen_directive(const unsigned char *p, void* ctx)
+{
+  const unsigned char *marker = NULL;
+  const unsigned char *start = p;
+  const unsigned char *name_end = NULL;
+  const unsigned char *arg_start = NULL;
+  /*!stags:re2c format = 'const unsigned char *@@;\n'; */
+  /*!re2c
+    [\\@] ('ref' | 'cite' | 'a' | 'e' | 'em' | 'c' | 'p') @name_end spacechar+ @arg_start ([A-Za-z0-9_.:/?!]* [A-Za-z0-9_]) {
+      ((inline_doxygen_directive*)ctx)->name_end = (bufsize_t)(name_end - start);
+      ((inline_doxygen_directive*)ctx)->arg_start = (bufsize_t)(arg_start - start);
+      return (bufsize_t)(p - start);
+    }
     * { return 0; }
   */
 }

@@ -1,0 +1,93 @@
+## Doxygen inline directives
+
+`@ref` and `@cite` produce links with the `ref:` and `cite:` schemes.
+
+```````````````````````````````` example
+See @ref Foo for details.
+.
+<p>See <a href="ref:Foo">Foo</a> for details.</p>
+````````````````````````````````
+
+Trailing punctuation is not part of the argument.
+
+```````````````````````````````` example
+See @ref Foo_t::thing.property.lol.
+.
+<p>See <a href="ref:Foo_t::thing.property.lol">Foo_t::thing.property.lol</a>.</p>
+````````````````````````````````
+
+```````````````````````````````` example
+As shown in @cite knuth84, it works.
+.
+<p>As shown in <a href="cite:knuth84">knuth84</a>, it works.</p>
+````````````````````````````````
+
+`@a`, `@e` and `@em` emphasize, `@c` and `@p` produce code.
+
+```````````````````````````````` example
+@a one @e two @em three
+.
+<p><em>one</em> <em>two</em> <em>three</em></p>
+````````````````````````````````
+
+```````````````````````````````` example
+Pass @p count to @c resize.
+.
+<p>Pass <code>count</code> to <code>resize</code>.</p>
+````````````````````````````````
+
+Several blanks between directive and argument.
+
+```````````````````````````````` example
+@ref    Foo
+.
+<p><a href="ref:Foo">Foo</a></p>
+````````````````````````````````
+
+The backslash form.
+
+```````````````````````````````` example
+See \ref Foo.
+.
+<p>See <a href="ref:Foo">Foo</a>.</p>
+````````````````````````````````
+
+A directive without an argument stays text.
+
+```````````````````````````````` example
+Use @ref.
+.
+<p>Use @ref.</p>
+````````````````````````````````
+
+Other words starting with a directive name are left alone.
+
+```````````````````````````````` example
+@code foo and @reference bar
+.
+<p>@code foo and @reference bar</p>
+````````````````````````````````
+
+Directives inside code spans are not parsed.
+
+```````````````````````````````` example
+`@ref Foo`
+.
+<p><code>@ref Foo</code></p>
+````````````````````````````````
+
+Directives inside link text are not parsed.
+
+```````````````````````````````` example
+[see @ref Foo](https://example.com)
+.
+<p><a href="https://example.com">see @ref Foo</a></p>
+````````````````````````````````
+
+An at sign in the middle of a word is not a directive.
+
+```````````````````````````````` example
+mail foo@ref bar
+.
+<p>mail foo@ref bar</p>
+````````````````````````````````

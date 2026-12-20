@@ -1,6 +1,8 @@
 add_library(libcmark-gfm-extensions
   autolink.c
   core-extensions.c
+  doxygen-extensions.c
+  doxygen-inline.c
   ext_scanners.c
   ext_scanners.h
   ext_scanners.re
@@ -31,6 +33,7 @@ install(TARGETS libcmark-gfm-extensions
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES
   include/cmark-gfm-core-extensions.h
+  include/cmark-doxygen-extensions.h
   include/module.modulemap
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cmark_gfm_extensions)
 install(EXPORT cmark-gfm-extensions
