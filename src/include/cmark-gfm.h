@@ -828,6 +828,13 @@ char *cmark_render_latex_with_mem(cmark_node *root, int options, int width, cmar
  */
 #define CMARK_OPT_TABLE_ROWSPAN_DITTO (1 << 21)
 
+/** Parse link destinations with `@scheme ` prefixes translated to `scheme:`.
+ *
+ * Example: [label](@tel +44123000000) is equivalent to [label](tel:+44123000000).
+ * This applies to all places where link destinations are accepted.
+ */
+#define CMARK_OPT_LINK_AT_SCHEMES (1 << 21)
+
 /**
  * ## Version information
  */
