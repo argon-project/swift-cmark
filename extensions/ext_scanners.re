@@ -96,9 +96,9 @@ bufsize_t _scan_tasklist(const unsigned char *p, void* ctx)
   */
 }
 
-// Scans an inline Doxygen directive.
+// Scans an inline Doxygen command.
 // Returns number of chars matched;.
-bufsize_t _scan_inline_doxygen_directive(const unsigned char *p, void* ctx)
+bufsize_t _scan_doxygen_inline_command(const unsigned char *p, void* ctx)
 {
   const unsigned char *marker = NULL;
   const unsigned char *start = p;
@@ -107,8 +107,8 @@ bufsize_t _scan_inline_doxygen_directive(const unsigned char *p, void* ctx)
   /*!stags:re2c format = 'const unsigned char *@@;\n'; */
   /*!re2c
     [\\@] ('ref' | 'cite' | 'a' | 'e' | 'em' | 'c' | 'p') @name_end spacechar+ @arg_start ([A-Za-z0-9_.:/?!]* [A-Za-z0-9_]) {
-      ((inline_doxygen_directive*)ctx)->name_end = (bufsize_t)(name_end - start);
-      ((inline_doxygen_directive*)ctx)->arg_start = (bufsize_t)(arg_start - start);
+      ((doxygen_inline_command*)ctx)->name_end = (bufsize_t)(name_end - start);
+      ((doxygen_inline_command*)ctx)->arg_start = (bufsize_t)(arg_start - start);
       return (bufsize_t)(p - start);
     }
     * { return 0; }

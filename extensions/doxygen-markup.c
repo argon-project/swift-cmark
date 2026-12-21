@@ -13,21 +13,21 @@
 #include <strings.h>
 #endif
 
-static const char* autolink_directives[] = {
+static const char* autolink_commands[] = {
   "ref",
   "cite"
 };
 
-static inline bool is_inline_autolink_directive(unsigned char *p, bufsize_t len) {
-  for (unsigned int i = 0; i < sizeof(autolink_directives)/sizeof(autolink_directives[0]); i += 1) {
-    if ((bufsize_t)strlen(autolink_directives[i]) == len && memcmp(autolink_directives[i], p, len) == 0) {
+static inline bool is_inline_autolink_command(unsigned char *p, bufsize_t len) {
+  for (unsigned int i = 0; i < sizeof(autolink_commands)/sizeof(autolink_commands[0]); i += 1) {
+    if ((bufsize_t)strlen(autolink_commands[i]) == len && memcmp(autolink_commands[i], p, len) == 0) {
       return true;
     }
   }
   return false;
 }
 
-static inline bool is_inline_code_directive(unsigned char *p, bufsize_t len) {
+static inline bool is_inline_code_command(unsigned char *p, bufsize_t len) {
   switch (*p) {
     case 'p':
     case 'c':
@@ -59,34 +59,34 @@ static cmark_node *inline_command_match(cmark_parser *parser, cmark_node *parent
     return node;
   }
 
-  inline_doxygen_directive directive = { 0 };
-  len = scan_inline_doxygen_directive(chunk->data, chunk->len, offset, &directive);
+  doxygen_inline_command command = { 0 };
+  len = scan_doxygen_inline_command(chunk->data, chunk->len, offset, &command);
   if (len == 0) {
     return NULL;
   }
 
   unsigned char *name = chunk->data + offset + 1;
-  bufsize_t name_len = directive.name_end - 1;
-  bufsize_t arg_len = len - directive.arg_start;
+  bufsize_t name_len = command.name_end - 1;
+  bufsize_t arg_len = len - command.arg_start;
 
   int start_column = cmark_inline_parser_get_column(inline_parser);
   cmark_inline_parser_set_offset(inline_parser, offset + len);
 
-  cmark_chunk arg = cmark_chunk_dup(chunk, offset + directive.arg_start, arg_len);
+  cmark_chunk arg = cmark_chunk_dup(chunk, offset + command.arg_start, arg_len);
   int line = cmark_inline_parser_get_line(inline_parser);
   int end_column = cmark_inline_parser_get_column(inline_parser) - 1;
 
   cmark_node *node;
-  if (is_inline_code_directive(name, name_len)) {
+  if (is_inline_code_command(name, name_len)) {
     node = cmark_node_new_with_mem(CMARK_NODE_CODE, parser->mem);
     node->as.literal = arg;
   } else {
-    if (is_inline_autolink_directive(name, name_len)) {
+    if (is_inline_autolink_command(name, name_len)) {
       cmark_strbuf url;
       cmark_strbuf_init(parser->mem, &url, name_len + 1 + arg_len);
       cmark_strbuf_put(&url, name, name_len);
       cmark_strbuf_putc(&url, ':');
-      cmark_strbuf_put(&url, chunk->data + offset + directive.arg_start, arg_len);
+      cmark_strbuf_put(&url, chunk->data + offset + command.arg_start, arg_len);
 
       node = cmark_node_new_with_mem(CMARK_NODE_LINK, parser->mem);
       node->as.link.url = cmark_chunk_buf_detach(&url);

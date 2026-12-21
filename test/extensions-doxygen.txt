@@ -1,4 +1,4 @@
-## Doxygen inline directives
+## Doxygen inline commands
 
 `@ref` and `@cite` produce links with the `ref:` and `cite:` schemes.
 
@@ -36,7 +36,7 @@ Pass @p count to @c resize.
 <p>Pass <code>count</code> to <code>resize</code>.</p>
 ````````````````````````````````
 
-Several blanks between directive and argument.
+Several blanks between command and argument.
 
 ```````````````````````````````` example
 @ref    Foo
@@ -52,7 +52,7 @@ See \ref Foo.
 <p>See <a href="ref:Foo">Foo</a>.</p>
 ````````````````````````````````
 
-A directive without an argument stays text.
+A command without an argument stays text.
 
 ```````````````````````````````` example
 Use @ref.
@@ -60,7 +60,7 @@ Use @ref.
 <p>Use @ref.</p>
 ````````````````````````````````
 
-Other words starting with a directive name are left alone.
+Other words starting with a command name are left alone.
 
 ```````````````````````````````` example
 @code foo and @reference bar
@@ -68,7 +68,7 @@ Other words starting with a directive name are left alone.
 <p>@code foo and @reference bar</p>
 ````````````````````````````````
 
-Directives inside code spans are not parsed.
+Commands inside code spans are not parsed.
 
 ```````````````````````````````` example
 `@ref Foo`
@@ -76,7 +76,7 @@ Directives inside code spans are not parsed.
 <p><code>@ref Foo</code></p>
 ````````````````````````````````
 
-Directives inside link text are not parsed.
+Commands inside link text are not parsed.
 
 ```````````````````````````````` example
 [see @ref Foo](https://example.com)
@@ -84,7 +84,7 @@ Directives inside link text are not parsed.
 <p><a href="https://example.com">see @ref Foo</a></p>
 ````````````````````````````````
 
-An at sign in the middle of a word is not a directive.
+An at sign in the middle of a word is not a command.
 
 ```````````````````````````````` example
 mail foo@ref bar
@@ -128,7 +128,7 @@ Angle-bracket destinations are not subject the @scheme logic.
 <p><a href="@ref%20Foo">click</a></p>
 ````````````````````````````````
 
-The scheme form needs no directive handling.
+The scheme form needs no command handling.
 
 ```````````````````````````````` example
 [click](ref:Foo)
@@ -136,7 +136,7 @@ The scheme form needs no directive handling.
 <p><a href="ref:Foo">click</a></p>
 ````````````````````````````````
 
-Schemes are not limited to Doxygen directives (in fact, there's no relationship).
+Schemes are not limited to Doxygen command (in fact, there's no relationship).
 
 ```````````````````````````````` example
 [click](@x-hm 90127310)
