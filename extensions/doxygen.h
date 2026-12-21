@@ -3,6 +3,6 @@
 
 #include "cmark-gfm-core-extensions.h"
 
-cmark_syntax_extension *create_doxygen_inline_extension(void);
+cmark_syntax_extension *create_doxygen_markup_commands_extension(void);
 
 #endif

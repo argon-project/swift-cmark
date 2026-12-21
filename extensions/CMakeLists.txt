@@ -2,7 +2,7 @@ add_library(libcmark-gfm-extensions
   autolink.c
   core-extensions.c
   doxygen-extensions.c
-  doxygen-inline.c
+  doxygen-markup.c
   ext_scanners.c
   ext_scanners.h
   ext_scanners.re

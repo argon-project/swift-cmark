@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <string.h>
 
-#include "doxygen-inline.h"
+#include "doxygen.h"
 #include "ext_scanners.h"
 #include <parser.h>
 #include <utf8.h>
@@ -119,8 +119,8 @@ static cmark_node *match(cmark_syntax_extension *ext, cmark_parser *parser,
   // inline was finished in inlines.c.
 }
 
-cmark_syntax_extension *create_doxygen_inline_extension(void) {
-  cmark_syntax_extension *ext = cmark_syntax_extension_new("doxygeninline");
+cmark_syntax_extension *create_doxygen_markup_commands_extension(void) {
+  cmark_syntax_extension *ext = cmark_syntax_extension_new("doxygen-markup");
   cmark_llist *special_chars = NULL;
 
   cmark_syntax_extension_set_match_inline_func(ext, match);

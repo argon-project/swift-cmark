@@ -1,11 +1,11 @@
 #include "cmark-doxygen-extensions.h"
-#include "doxygen-inline.h"
+#include "doxygen.h"
 #include "mutex.h"
 #include "registry.h"
 #include "plugin.h"
 
 static int core_extensions_registration(cmark_plugin *plugin) {
-  cmark_plugin_register_syntax_extension(plugin, create_doxygen_inline_extension());
+  cmark_plugin_register_syntax_extension(plugin, create_doxygen_markup_commands_extension());
   return 1;
 }
 

@@ -67,7 +67,7 @@ if(Python3_Interpreter_FOUND)
            COMMAND "$<TARGET_FILE:Python3::Interpreter>" "${CMAKE_CURRENT_SOURCE_DIR}/spec_tests.py"
                                                          --spec "${CMAKE_CURRENT_SOURCE_DIR}/extensions-doxygen-inline.txt"
                                                          --program "$<TARGET_FILE:cmark-gfm> --link-at-schemes"
-                                                         --extensions "doxygeninline")
+                                                         --extensions "doxygen-markup")
 
   add_test(NAME roundtrip_extensions_executable
            COMMAND "$<TARGET_FILE:Python3::Interpreter>" "${CMAKE_CURRENT_SOURCE_DIR}/roundtrip_tests.py"
