@@ -1,6 +1,7 @@
 
 
 #include <stdlib.h>
+#include <stdbool.h>
 #include "ext_scanners.h"
 
 bufsize_t _ext_scan_at(bufsize_t (*scanner)(const unsigned char *, void *), unsigned char *ptr, int len, bufsize_t offset, void *ctx)
@@ -112,4 +113,61 @@ bufsize_t _scan_inline_doxygen_directive(const unsigned char *p, void* ctx)
     }
     * { return 0; }
   */
+}
+
+// returns the total length up to and including the closer, 0 if not an opener;
+// if the opener matches but no closer follows, returns 0 and leaves content_end at -1
+bufsize_t _scan_doxygen_code_command(const unsigned char *p, void *ctx)
+{
+  const unsigned char *marker = NULL;
+  const unsigned char *start = p;
+  const unsigned char *token;
+  const unsigned char *extension_start;
+  const unsigned char *extension_end;
+  /*!stags:re2c format = 'const unsigned char *@@;\n'; */
+  enum YYCONDTYPE {
+    yycinit,
+    yyccode,
+    yycverbatim
+  };
+  enum YYCONDTYPE condition = yycinit;
+#define YYGETCONDITION() condition
+  while (1) {
+    token = p;
+  /*!re2c
+    <init> [@\\] "code" "{" "."? @extension_start [^}\r\n\x00]* @extension_end "}" spacechar+ {
+      ((doxygen_code_command*)ctx)->file_extension_start = (bufsize_t)(extension_start - start);
+      ((doxygen_code_command*)ctx)->file_extension_end = (bufsize_t)(extension_end - start);
+      ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
+      condition = yyccode;
+      continue;
+    }
+    <init> [@\\] "code" spacechar+ {
+     ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
+      condition = yyccode;
+      continue;
+    }
+    <init> [@\\] "verbatim" spacechar+ {
+      ((doxygen_code_command*)ctx)->is_raw_text = true;
+      ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
+      condition = yycverbatim;
+      continue;
+    }
+    <init> * { return 0; }
+
+   <code> spacechar* [@\\] "endcode" / [^A-Za-z0-9_] {
+     ((doxygen_code_command*)ctx)->content_end = (bufsize_t)(token - start);
+     return (bufsize_t)(p - start);
+   }
+   <verbatim> spacechar* [@\\] "endverbatim" / [^A-Za-z0-9_] {
+     ((doxygen_code_command*)ctx)->content_end = (bufsize_t)(token - start);
+     return (bufsize_t)(p - start);
+   }
+   <code, verbatim> "\x00" { return 0; }
+   <code, verbatim> [^@\\\x00 \t\v\f\r\n]+ { continue; }
+   <code, verbatim> spacechar+ { continue; }
+   <code, verbatim> [^] { continue; }
+  */
+  }
+#undef YYGETCONDITION
 }

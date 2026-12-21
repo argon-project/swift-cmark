@@ -37,14 +37,30 @@ static inline bool is_inline_code_directive(unsigned char *p, bufsize_t len) {
   }
 }
 
-static cmark_node *directive_match(cmark_parser *parser, cmark_node *parent,
-                                   cmark_inline_parser *inline_parser) {
+static cmark_node *inline_command_match(cmark_parser *parser, cmark_node *parent,
+                                        cmark_inline_parser *inline_parser) {
   (void)parent;
   cmark_chunk *chunk = cmark_inline_parser_get_chunk(inline_parser);
   int offset = cmark_inline_parser_get_offset(inline_parser);
-  inline_doxygen_directive directive = { 0 };
+  doxygen_code_command code_command = { 0 };
 
-  bufsize_t len = scan_inline_doxygen_directive(chunk->data, chunk->len, offset, &directive);
+  bufsize_t len = scan_doxygen_code_command(chunk->data, chunk->len, offset, &code_command);
+  if (len > 0) {
+    cmark_inline_parser_set_offset(inline_parser, offset + len);
+
+    cmark_node *node = cmark_node_new_with_mem(CMARK_NODE_CODE, parser->mem);
+    cmark_chunk content = cmark_chunk_dup(
+        chunk,
+        offset + code_command.content_start,
+        code_command.content_end - code_command.content_start
+    );
+    cmark_node_set_literal(node, cmark_chunk_to_cstr(parser->mem, &content));
+    cmark_chunk_free(parser->mem, &content);
+    return node;
+  }
+
+  inline_doxygen_directive directive = { 0 };
+  len = scan_inline_doxygen_directive(chunk->data, chunk->len, offset, &directive);
   if (len == 0) {
     return NULL;
   }
@@ -109,7 +125,7 @@ static cmark_node *match(cmark_syntax_extension *ext, cmark_parser *parser,
     if (offset > 0 && cmark_isalnum(chunk->data[offset - 1])) {
       return NULL;
     }
-    return directive_match(parser, parent, inline_parser);
+    return inline_command_match(parser, parent, inline_parser);
   }
 
   return NULL;

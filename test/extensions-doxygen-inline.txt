@@ -173,3 +173,113 @@ An @scheme without a URI path is not turned into a URI.
 .
 <p><a href="@ref">x</a></p>
 ````````````````````````````````
+
+## Inline code spans
+
+Basic @code span:
+```````````````````````````````` example
+call @code foo() @endcode now
+.
+<p>call <code>foo()</code> now</p>
+````````````````````````````````
+Backslash prefix:
+```````````````````````````````` example
+call \code foo() \endcode now
+.
+<p>call <code>foo()</code> now</p>
+````````````````````````````````
+Mixed prefixes:
+```````````````````````````````` example
+call @code foo() \endcode now
+.
+<p>call <code>foo()</code> now</p>
+````````````````````````````````
+@verbatim span:
+```````````````````````````````` example
+see @verbatim a b @endverbatim here
+.
+<p>see <code>a b</code> here</p>
+````````````````````````````````
+File extension is dropped inline:
+```````````````````````````````` example
+call @code{.c} foo() @endcode now
+.
+<p>call <code>foo()</code> now</p>
+````````````````````````````````
+Wrong closer is content (code):
+```````````````````````````````` example
+@code a @endverbatim b @endcode
+.
+<p><code>a @endverbatim b</code></p>
+````````````````````````````````
+Wrong closer is content (verbatim):
+```````````````````````````````` example
+@verbatim a @endcode b @endverbatim
+.
+<p><code>a @endcode b</code></p>
+````````````````````````````````
+First closer wins:
+```````````````````````````````` example
+@code a @endcode b @endcode
+.
+<p><code>a</code> b @endcode</p>
+````````````````````````````````
+No closer means literal text:
+```````````````````````````````` example
+call @code foo() now
+.
+<p>call @code foo() now</p>
+````````````````````````````````
+Markdown is not parsed inside:
+```````````````````````````````` example
+@code *a* `b` [c](d) @endcode
+.
+<p><code>*a* `b` [c](d)</code></p>
+````````````````````````````````
+HTML is escaped:
+```````````````````````````````` example
+@code <b>&amp;</b> @endcode
+.
+<p><code>&lt;b&gt;&amp;amp;&lt;/b&gt;</code></p>
+````````````````````````````````
+Spanning lines within one paragraph:
+```````````````````````````````` example
+@code a
+b @endcode
+.
+<p><code>a
+b</code></p>
+````````````````````````````````
+Blank line splits the paragraph (changes once block hooks exist):
+```````````````````````````````` example
+@code a
+
+b @endcode
+.
+<p>@code a</p>
+<p>b @endcode</p>
+````````````````````````````````
+Word boundary on the opener:
+```````````````````````````````` example
+@codex a @endcode
+.
+<p>@codex a @endcode</p>
+````````````````````````````````
+Word boundary on the closer:
+```````````````````````````````` example
+@code a @endcodex b @endcode
+.
+<p><code>a @endcodex b</code></p>
+````````````````````````````````
+Punctuation right after the closer:
+```````````````````````````````` example
+(@code a @endcode).
+.
+<p>(<code>a</code>).</p>
+````````````````````````````````
+Empty span is not a span:
+```````````````````````````````` example
+x @code@endcode y
+.
+<p>x @code@endcode y</p>
+````````````````````````````````

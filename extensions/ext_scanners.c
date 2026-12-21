@@ -2,6 +2,7 @@
 
 #include "ext_scanners.h"
 #include <stdlib.h>
+#include <stdbool.h>
 
 bufsize_t _ext_scan_at(bufsize_t (*scanner)(const unsigned char *, void *),
                        unsigned char *ptr, int len, bufsize_t offset, void *ctx) {
@@ -1242,3 +1243,655 @@ yy67:
 
 }
 
+// returns the total length up to and including the closer, 0 if not an opener;
+// if the opener matches but no closer follows, returns 0 and leaves content_end at -1
+bufsize_t _scan_doxygen_code_command(const unsigned char *p, void *ctx)
+{
+  const unsigned char *marker = NULL;
+  const unsigned char *start = p;
+  const unsigned char *token;
+  const unsigned char *extension_start;
+  const unsigned char *extension_end;
+
+#line 892 "extensions/ext_scanners.c"
+const unsigned char *yyt1;
+const unsigned char *yyt2;
+#line 127 "extensions/ext_scanners.re"
+
+  enum YYCONDTYPE {
+    yycinit,
+    yyccode,
+    yycverbatim
+  };
+  enum YYCONDTYPE condition = yycinit;
+#define YYGETCONDITION() condition
+  while (1) {
+    token = p;
+
+#line 907 "extensions/ext_scanners.c"
+{
+  unsigned char yych;
+  unsigned int yyaccept = 0;
+  switch (YYGETCONDITION()) {
+    case yycinit: goto yyc_init;
+    case yyccode: goto yyc_code;
+    case yycverbatim: goto yyc_verbatim;
+  }
+/* *********************************** */
+yyc_init:
+  yych = *p;
+  switch (yych) {
+    case '@':
+    case '\\': goto yy71;
+    default: goto yy69;
+  }
+yy69:
+  ++p;
+yy70:
+#line 156 "extensions/ext_scanners.re"
+  { return 0; }
+#line 929 "extensions/ext_scanners.c"
+yy71:
+  yych = *(marker = ++p);
+  switch (yych) {
+    case 'c': goto yy72;
+    case 'v': goto yy74;
+    default: goto yy70;
+  }
+yy72:
+  yych = *++p;
+  switch (yych) {
+    case 'o': goto yy75;
+    default: goto yy73;
+  }
+yy73:
+  p = marker;
+  goto yy70;
+yy74:
+  yych = *++p;
+  switch (yych) {
+    case 'e': goto yy76;
+    default: goto yy73;
+  }
+yy75:
+  yych = *++p;
+  switch (yych) {
+    case 'd': goto yy77;
+    default: goto yy73;
+  }
+yy76:
+  yych = *++p;
+  switch (yych) {
+    case 'r': goto yy78;
+    default: goto yy73;
+  }
+yy77:
+  yych = *++p;
+  switch (yych) {
+    case 'e': goto yy79;
+    default: goto yy73;
+  }
+yy78:
+  yych = *++p;
+  switch (yych) {
+    case 'b': goto yy80;
+    default: goto yy73;
+  }
+yy79:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy81;
+    case '{': goto yy83;
+    default: goto yy73;
+  }
+yy80:
+  yych = *++p;
+  switch (yych) {
+    case 'a': goto yy84;
+    default: goto yy73;
+  }
+yy81:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy81;
+    default: goto yy82;
+  }
+yy82:
+#line 145 "extensions/ext_scanners.re"
+  {
+     ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
+      condition = yyccode;
+      continue;
+    }
+#line 1008 "extensions/ext_scanners.c"
+yy83:
+  yych = *++p;
+  switch (yych) {
+    case 0x00:
+    case '\n':
+    case '\r': goto yy73;
+    case '.': goto yy86;
+    case '}':
+      yyt1 = p;
+      yyt2 = p;
+      goto yy87;
+    default:
+      yyt1 = p;
+      goto yy85;
+  }
+yy84:
+  yych = *++p;
+  switch (yych) {
+    case 't': goto yy88;
+    default: goto yy73;
+  }
+yy85:
+  yych = *++p;
+  switch (yych) {
+    case 0x00:
+    case '\n':
+    case '\r': goto yy73;
+    case '}':
+      yyt2 = p;
+      goto yy87;
+    default: goto yy85;
+  }
+yy86:
+  yych = *++p;
+  switch (yych) {
+    case 0x00:
+    case '\n':
+    case '\r': goto yy73;
+    case '}':
+      yyt1 = p;
+      yyt2 = p;
+      goto yy87;
+    default:
+      yyt1 = p;
+      goto yy85;
+  }
+yy87:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy89;
+    default: goto yy73;
+  }
+yy88:
+  yych = *++p;
+  switch (yych) {
+    case 'i': goto yy91;
+    default: goto yy73;
+  }
+yy89:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy89;
+    default: goto yy90;
+  }
+yy90:
+  extension_start = yyt1;
+  extension_end = yyt2;
+#line 138 "extensions/ext_scanners.re"
+  {
+      ((doxygen_code_command*)ctx)->file_extension_start = (bufsize_t)(extension_start - start);
+      ((doxygen_code_command*)ctx)->file_extension_end = (bufsize_t)(extension_end - start);
+      ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
+      condition = yyccode;
+      continue;
+    }
+#line 1090 "extensions/ext_scanners.c"
+yy91:
+  yych = *++p;
+  switch (yych) {
+    case 'm': goto yy92;
+    default: goto yy73;
+  }
+yy92:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy93;
+    default: goto yy73;
+  }
+yy93:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy93;
+    default: goto yy94;
+  }
+yy94:
+#line 150 "extensions/ext_scanners.re"
+  {
+      ((doxygen_code_command*)ctx)->is_raw_text = true;
+      ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
+      condition = yycverbatim;
+      continue;
+    }
+#line 1123 "extensions/ext_scanners.c"
+/* *********************************** */
+yyc_code:
+  yych = *p;
+  switch (yych) {
+    case 0x00: goto yy96;
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy99;
+    case '\n':
+    case '\r': goto yy101;
+    case '@':
+    case '\\': goto yy103;
+    default: goto yy97;
+  }
+yy96:
+  ++p;
+#line 166 "extensions/ext_scanners.re"
+  { return 0; }
+#line 1143 "extensions/ext_scanners.c"
+yy97:
+  yych = *++p;
+  switch (yych) {
+    case 0x00:
+    case '\t':
+    case '\n':
+    case '\v':
+    case '\f':
+    case '\r':
+    case ' ':
+    case '@':
+    case '\\': goto yy98;
+    default: goto yy97;
+  }
+yy98:
+#line 167 "extensions/ext_scanners.re"
+  { continue; }
+#line 1161 "extensions/ext_scanners.c"
+yy99:
+  yyaccept = 0;
+  yych = *(marker = ++p);
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy99;
+    case '@':
+    case '\\': goto yy104;
+    default: goto yy100;
+  }
+yy100:
+#line 168 "extensions/ext_scanners.re"
+  { continue; }
+#line 1177 "extensions/ext_scanners.c"
+yy101:
+  ++p;
+yy102:
+#line 169 "extensions/ext_scanners.re"
+  { continue; }
+#line 1183 "extensions/ext_scanners.c"
+yy103:
+  yyaccept = 1;
+  yych = *(marker = ++p);
+  switch (yych) {
+    case 'e': goto yy106;
+    default: goto yy102;
+  }
+yy104:
+  yych = *++p;
+  switch (yych) {
+    case 'e': goto yy106;
+    default: goto yy105;
+  }
+yy105:
+  p = marker;
+  if (yyaccept == 0) goto yy100;
+  else goto yy102;
+yy106:
+  yych = *++p;
+  switch (yych) {
+    case 'n': goto yy107;
+    default: goto yy105;
+  }
+yy107:
+  yych = *++p;
+  switch (yych) {
+    case 'd': goto yy108;
+    default: goto yy105;
+  }
+yy108:
+  yych = *++p;
+  switch (yych) {
+    case 'c': goto yy109;
+    default: goto yy105;
+  }
+yy109:
+  yych = *++p;
+  switch (yych) {
+    case 'o': goto yy110;
+    default: goto yy105;
+  }
+yy110:
+  yych = *++p;
+  switch (yych) {
+    case 'd': goto yy111;
+    default: goto yy105;
+  }
+yy111:
+  yych = *++p;
+  switch (yych) {
+    case 'e': goto yy112;
+    default: goto yy105;
+  }
+yy112:
+  yych = *++p;
+  switch (yych) {
+    case '0':
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+    case 'A':
+    case 'B':
+    case 'C':
+    case 'D':
+    case 'E':
+    case 'F':
+    case 'G':
+    case 'H':
+    case 'I':
+    case 'J':
+    case 'K':
+    case 'L':
+    case 'M':
+    case 'N':
+    case 'O':
+    case 'P':
+    case 'Q':
+    case 'R':
+    case 'S':
+    case 'T':
+    case 'U':
+    case 'V':
+    case 'W':
+    case 'X':
+    case 'Y':
+    case 'Z':
+    case '_':
+    case 'a':
+    case 'b':
+    case 'c':
+    case 'd':
+    case 'e':
+    case 'f':
+    case 'g':
+    case 'h':
+    case 'i':
+    case 'j':
+    case 'k':
+    case 'l':
+    case 'm':
+    case 'n':
+    case 'o':
+    case 'p':
+    case 'q':
+    case 'r':
+    case 's':
+    case 't':
+    case 'u':
+    case 'v':
+    case 'w':
+    case 'x':
+    case 'y':
+    case 'z': goto yy105;
+    default: goto yy113;
+  }
+yy113:
+  ++p;
+  p -= 1;
+#line 158 "extensions/ext_scanners.re"
+  {
+     ((doxygen_code_command*)ctx)->content_end = (bufsize_t)(token - start);
+     return (bufsize_t)(p - start);
+   }
+#line 1313 "extensions/ext_scanners.c"
+/* *********************************** */
+yyc_verbatim:
+  yych = *p;
+  switch (yych) {
+    case 0x00: goto yy115;
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy118;
+    case '\n':
+    case '\r': goto yy120;
+    case '@':
+    case '\\': goto yy122;
+    default: goto yy116;
+  }
+yy115:
+  ++p;
+#line 166 "extensions/ext_scanners.re"
+  { return 0; }
+#line 1333 "extensions/ext_scanners.c"
+yy116:
+  yych = *++p;
+  switch (yych) {
+    case 0x00:
+    case '\t':
+    case '\n':
+    case '\v':
+    case '\f':
+    case '\r':
+    case ' ':
+    case '@':
+    case '\\': goto yy117;
+    default: goto yy116;
+  }
+yy117:
+#line 167 "extensions/ext_scanners.re"
+  { continue; }
+#line 1351 "extensions/ext_scanners.c"
+yy118:
+  yyaccept = 0;
+  yych = *(marker = ++p);
+  switch (yych) {
+    case '\t':
+    case '\v':
+    case '\f':
+    case ' ': goto yy118;
+    case '@':
+    case '\\': goto yy123;
+    default: goto yy119;
+  }
+yy119:
+#line 168 "extensions/ext_scanners.re"
+  { continue; }
+#line 1367 "extensions/ext_scanners.c"
+yy120:
+  ++p;
+yy121:
+#line 169 "extensions/ext_scanners.re"
+  { continue; }
+#line 1373 "extensions/ext_scanners.c"
+yy122:
+  yyaccept = 1;
+  yych = *(marker = ++p);
+  switch (yych) {
+    case 'e': goto yy125;
+    default: goto yy121;
+  }
+yy123:
+  yych = *++p;
+  switch (yych) {
+    case 'e': goto yy125;
+    default: goto yy124;
+  }
+yy124:
+  p = marker;
+  if (yyaccept == 0) goto yy119;
+  else goto yy121;
+yy125:
+  yych = *++p;
+  switch (yych) {
+    case 'n': goto yy126;
+    default: goto yy124;
+  }
+yy126:
+  yych = *++p;
+  switch (yych) {
+    case 'd': goto yy127;
+    default: goto yy124;
+  }
+yy127:
+  yych = *++p;
+  switch (yych) {
+    case 'v': goto yy128;
+    default: goto yy124;
+  }
+yy128:
+  yych = *++p;
+  switch (yych) {
+    case 'e': goto yy129;
+    default: goto yy124;
+  }
+yy129:
+  yych = *++p;
+  switch (yych) {
+    case 'r': goto yy130;
+    default: goto yy124;
+  }
+yy130:
+  yych = *++p;
+  switch (yych) {
+    case 'b': goto yy131;
+    default: goto yy124;
+  }
+yy131:
+  yych = *++p;
+  switch (yych) {
+    case 'a': goto yy132;
+    default: goto yy124;
+  }
+yy132:
+  yych = *++p;
+  switch (yych) {
+    case 't': goto yy133;
+    default: goto yy124;
+  }
+yy133:
+  yych = *++p;
+  switch (yych) {
+    case 'i': goto yy134;
+    default: goto yy124;
+  }
+yy134:
+  yych = *++p;
+  switch (yych) {
+    case 'm': goto yy135;
+    default: goto yy124;
+  }
+yy135:
+  yych = *++p;
+  switch (yych) {
+    case '0':
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+    case 'A':
+    case 'B':
+    case 'C':
+    case 'D':
+    case 'E':
+    case 'F':
+    case 'G':
+    case 'H':
+    case 'I':
+    case 'J':
+    case 'K':
+    case 'L':
+    case 'M':
+    case 'N':
+    case 'O':
+    case 'P':
+    case 'Q':
+    case 'R':
+    case 'S':
+    case 'T':
+    case 'U':
+    case 'V':
+    case 'W':
+    case 'X':
+    case 'Y':
+    case 'Z':
+    case '_':
+    case 'a':
+    case 'b':
+    case 'c':
+    case 'd':
+    case 'e':
+    case 'f':
+    case 'g':
+    case 'h':
+    case 'i':
+    case 'j':
+    case 'k':
+    case 'l':
+    case 'm':
+    case 'n':
+    case 'o':
+    case 'p':
+    case 'q':
+    case 'r':
+    case 's':
+    case 't':
+    case 'u':
+    case 'v':
+    case 'w':
+    case 'x':
+    case 'y':
+    case 'z': goto yy124;
+    default: goto yy136;
+  }
+yy136:
+  ++p;
+  p -= 1;
+#line 162 "extensions/ext_scanners.re"
+  {
+     ((doxygen_code_command*)ctx)->content_end = (bufsize_t)(token - start);
+     return (bufsize_t)(p - start);
+   }
+#line 1527 "extensions/ext_scanners.c"
+}
+#line 170 "extensions/ext_scanners.re"
+
+  }
+#undef YYGETCONDITION
+}
