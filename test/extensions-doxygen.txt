@@ -63,9 +63,9 @@ Use @ref.
 Other words starting with a command name are left alone.
 
 ```````````````````````````````` example
-@code foo and @reference bar
+@blahblahblah foo and @reference bar
 .
-<p>@code foo and @reference bar</p>
+<p>@blahblahblah foo and @reference bar</p>
 ````````````````````````````````
 
 Commands inside code spans are not parsed.
@@ -242,23 +242,7 @@ HTML is escaped:
 .
 <p><code>&lt;b&gt;&amp;amp;&lt;/b&gt;</code></p>
 ````````````````````````````````
-Spanning lines within one paragraph:
-```````````````````````````````` example
-@code a
-b @endcode
-.
-<p><code>a
-b</code></p>
-````````````````````````````````
-Blank line splits the paragraph (changes once block hooks exist):
-```````````````````````````````` example
-@code a
 
-b @endcode
-.
-<p>@code a</p>
-<p>b @endcode</p>
-````````````````````````````````
 Word boundary on the opener:
 ```````````````````````````````` example
 @codex a @endcode
@@ -282,4 +266,275 @@ Empty span is not a span:
 x @code@endcode y
 .
 <p>x @code@endcode y</p>
+````````````````````````````````
+
+## Block code spans
+
+Spanning lines within one paragraph:
+```````````````````````````````` example
+@code a
+b @endcode
+.
+<pre><code>a
+b
+</code></pre>
+````````````````````````````````
+
+Blank line splits the paragraph
+```````````````````````````````` example
+@code a
+
+b @endcode
+.
+<pre><code>a
+
+b
+</code></pre>
+````````````````````````````````
+
+Stuff after @encode isn't lost
+```````````````````````````````` example
+@code a
+
+b @endcode c
+.
+<pre><code>a
+
+b
+</code></pre>
+<p>c</p>
+````````````````````````````````
+
+Basic block:
+```````````````````````````````` example
+@code
+int x;
+@endcode
+.
+<pre><code>int x;
+</code></pre>
+````````````````````````````````
+Backslash prefix:
+```````````````````````````````` example
+\code
+int x;
+\endcode
+.
+<pre><code>int x;
+</code></pre>
+````````````````````````````````
+File extension becomes the info string:
+```````````````````````````````` example
+@code{.c}
+int x;
+@endcode
+.
+<pre><code class="language-c">int x;
+</code></pre>
+````````````````````````````````
+@verbatim gets text:
+```````````````````````````````` example
+@verbatim
+plain
+@endverbatim
+.
+<pre><code class="language-text">plain
+</code></pre>
+````````````````````````````````
+Blank lines stay inside:
+```````````````````````````````` example
+@code
+a
+b
+@endcode
+.
+<pre><code>a
+b
+</code></pre>
+````````````````````````````````
+Trailing blank lines are removed:
+```````````````````````````````` example
+@code
+a
+@endcode
+.
+<pre><code>a
+</code></pre>
+````````````````````````````````
+Markdown is not parsed inside:
+```````````````````````````````` example
+@code
+# x
+-
+y
+*z*
+@endcode
+.
+<pre><code># x
+-
+y
+*z*
+</code></pre>
+````````````````````````````````
+HTML is escaped:
+```````````````````````````````` example
+@code
+<b>&amp;</b>
+@endcode
+.
+<pre><code>&lt;b&gt;&amp;amp;&lt;/b&gt;
+</code></pre>
+````````````````````````````````
+Indentation inside is kept:
+```````````````````````````````` example
+@code
+if (x) {
+
+y();
+}
+@endcode
+.
+<pre><code>if (x) {
+
+y();
+}
+</code></pre>
+````````````````````````````````
+Text after the opener is the first content line:
+```````````````````````````````` example
+@code a
+b
+@endcode
+.
+<pre><code>a
+b
+</code></pre>
+````````````````````````````````
+Closer in the middle of a line:
+```````````````````````````````` example
+@code
+a
+b @endcode
+.
+<pre><code>a
+b
+</code></pre>
+````````````````````````````````
+Text after the closer becomes a paragraph:
+```````````````````````````````` example
+@code a
+b @endcode c
+.
+<pre><code>a
+b
+</code></pre>
+<p>c</p>
+````````````````````````````````
+Wrong closer is content:
+```````````````````````````````` example
+@code
+a
+@endverbatim
+@endcode
+.
+<pre><code>a
+@endverbatim
+</code></pre>
+````````````````````````````````
+Wrong closer is content (verbatim):
+```````````````````````````````` example
+@verbatim
+a
+@endcode
+@endverbatim
+.
+<pre><code class="language-text">a
+@endcode
+</code></pre>
+````````````````````````````````
+Closer needs a word boundary:
+```````````````````````````````` example
+@code
+a
+@endcodex
+@endcode
+.
+<pre><code>a
+@endcodex
+</code></pre>
+````````````````````````````````
+Unclosed block runs to the end:
+```````````````````````````````` example
+@code
+a
+b
+.
+<pre><code>a
+b
+</code></pre>
+````````````````````````````````
+Interrupts a paragraph:
+```````````````````````````````` example
+text
+@code
+x
+@endcode
+.
+<p>text</p>
+<pre><code>x
+</code></pre>
+````````````````````````````````
+Paragraph after the block:
+```````````````````````````````` example
+@code
+x
+@endcode
+text
+.
+<pre><code>x
+</code></pre>
+<p>text</p>
+````````````````````````````````
+Inside a block quote:
+```````````````````````````````` example
+> @code
+> x
+> @endcode
+.
+<blockquote>
+<pre><code>x
+</code></pre>
+</blockquote>
+````````````````````````````````
+
+Inside a list item:
+```````````````````````````````` example
+- item
+
+  @code
+  x
+  @endcode
+.
+<ul>
+<li>
+<p>item</p>
+<pre><code>x
+</code></pre>
+</li>
+</ul>
+````````````````````````````````
+
+Same-line closer stays inline:
+```````````````````````````````` example
+@code a @endcode
+.
+<p><code>a</code></p>
+````````````````````````````````
+Empty block (check: finalize may leave a lone newline):
+```````````````````````````````` example
+@code
+@endcode
+.
+<pre><code>
+</code></pre>
 ````````````````````````````````

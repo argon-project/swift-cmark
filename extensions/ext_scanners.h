@@ -35,6 +35,7 @@ typedef struct {
   bufsize_t content_start;
   bufsize_t content_end;
   bool is_raw_text;
+  bool is_open;
 } doxygen_code_command;
 
 #ifdef __cplusplus

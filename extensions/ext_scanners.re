@@ -131,24 +131,30 @@ bufsize_t _scan_doxygen_code_command(const unsigned char *p, void *ctx)
     yycverbatim
   };
   enum YYCONDTYPE condition = yycinit;
+  if (((doxygen_code_command*)ctx)->is_open) {
+    condition = ((doxygen_code_command*)ctx)->is_raw_text ? yycverbatim : yyccode;
+  }
 #define YYGETCONDITION() condition
   while (1) {
     token = p;
   /*!re2c
-    <init> [@\\] "code" "{" "."? @extension_start [^}\r\n\x00]* @extension_end "}" spacechar+ {
+    <init> [@\\] "code" "{" "."? @extension_start [^}\r\n\x00]* @extension_end "}" (spacechar|newline)+ {
+      ((doxygen_code_command*)ctx)->is_open = true;
       ((doxygen_code_command*)ctx)->file_extension_start = (bufsize_t)(extension_start - start);
       ((doxygen_code_command*)ctx)->file_extension_end = (bufsize_t)(extension_end - start);
       ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
       condition = yyccode;
       continue;
     }
-    <init> [@\\] "code" spacechar+ {
-     ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
+    <init> [@\\] "code" (spacechar|newline)+ {
+      ((doxygen_code_command*)ctx)->is_open = true;
+      ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
       condition = yyccode;
       continue;
     }
-    <init> [@\\] "verbatim" spacechar+ {
+    <init> [@\\] "verbatim" (spacechar|newline)+ {
       ((doxygen_code_command*)ctx)->is_raw_text = true;
+      ((doxygen_code_command*)ctx)->is_open = true;
       ((doxygen_code_command*)ctx)->content_start = (bufsize_t)(p - start);
       condition = yycverbatim;
       continue;

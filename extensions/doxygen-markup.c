@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "node.h"
 #include "doxygen.h"
 #include "ext_scanners.h"
 #include <parser.h>
@@ -12,6 +13,11 @@
 #else
 #include <strings.h>
 #endif
+
+// MARK: - Inline styling, @ref, @cite, inline @code and @verbatim
+// Actually, doxygen's @code and @verbatim is always a block element but
+// @code and @verbatim treated as inline elements when used inline feel more like what
+// the user intends to do.
 
 static const char* autolink_commands[] = {
   "ref",
@@ -135,16 +141,96 @@ static cmark_node *match(cmark_syntax_extension *ext, cmark_parser *parser,
   // inline was finished in inlines.c.
 }
 
+// MARK: - Block @code and @verbatim
+
+static cmark_node_internal_flags CMARK_NODE__DOXYGEN_CODE_IS_RAW_TEXT;
+
+static cmark_node *try_opening_code_block(
+  cmark_syntax_extension *self,
+  int indented,
+  cmark_parser *parser,
+  cmark_node *parent_container,
+  unsigned char *input,
+  int len
+) {
+  if (indented) {
+    return NULL;
+  }
+  int first_nonspace = cmark_parser_get_first_nonspace(parser);
+  doxygen_code_command command = { 0 };
+  if (scan_doxygen_code_command(input, len, first_nonspace, &command) > 0) {
+    return NULL; // closes on the same line: inline
+  }
+  if (command.content_start == 0) {
+    return NULL; // no opener
+  }
+
+  cmark_node *node = cmark_parser_add_child(parser, parent_container, CMARK_NODE_CODE_BLOCK,
+                                            cmark_parser_get_first_nonspace_column(parser));
+  cmark_node_set_syntax_extension(node, self);
+
+  if (command.is_raw_text) {
+    node->flags |= CMARK_NODE__DOXYGEN_CODE_IS_RAW_TEXT;
+    node->as.code.info = cmark_chunk_literal("text");
+  } else if (command.file_extension_end > command.file_extension_start) {
+    bufsize_t extension_len = command.file_extension_end - command.file_extension_start;
+    cmark_strbuf info;
+    cmark_strbuf_init(parser->mem, &info, extension_len + 1);
+    cmark_strbuf_put(&info, input + first_nonspace + command.file_extension_start, extension_len);
+    node->as.code.info = cmark_chunk_buf_detach(&info);
+  }
+
+  // consume the opener line
+  cmark_parser_advance_offset(
+    parser,
+    (char *)input,
+    first_nonspace + command.content_start - cmark_parser_get_offset(parser),
+    0
+  );
+  return node;
+}
+
+static int match_code_block(cmark_syntax_extension *self, cmark_parser *parser,
+                            unsigned char *input, int len, cmark_node *container) {
+  (void)self;
+  (void)len;
+  int first_nonspace = cmark_parser_get_first_nonspace(parser);
+  doxygen_code_command command = { 0 };
+  command.is_open = 1;
+  command.is_raw_text = (container->flags & CMARK_NODE__DOXYGEN_CODE_IS_RAW_TEXT) != 0;
+  bufsize_t matched = scan_doxygen_code_command(input, len, first_nonspace, &command);
+  if (matched == 0) {
+    return 1; // content line
+  }
+
+  int offset = cmark_parser_get_offset(parser);
+  if (command.content_end > 0) {
+    // keep what precedes the closer (indentation included)
+    cmark_strbuf_put(&container->content, input + offset, first_nonspace + command.content_end - offset);
+  }
+  // skip past the closer; the rest of the line is parsed as new blocks
+  cmark_parser_advance_offset(parser, (char *)input, first_nonspace + matched - offset, 0);
+  return 0; // block ends on this line
+}
+
 cmark_syntax_extension *create_doxygen_markup_commands_extension(void) {
   cmark_syntax_extension *ext = cmark_syntax_extension_new("doxygen-markup");
-  cmark_llist *special_chars = NULL;
+
+  // Inline stuff
 
   cmark_syntax_extension_set_match_inline_func(ext, match);
 
   cmark_mem *mem = cmark_get_default_mem_allocator();
+  cmark_llist *special_chars = NULL;
   special_chars = cmark_llist_append(mem, special_chars, (void *)'@');
   special_chars = cmark_llist_append(mem, special_chars, (void *)'\\');
   cmark_syntax_extension_set_special_inline_chars(ext, special_chars);
+
+  // Block stuff (solely for @code / @endcode and @verbatim / @endverbatim)
+
+  cmark_register_node_flag(&CMARK_NODE__DOXYGEN_CODE_IS_RAW_TEXT);
+  cmark_syntax_extension_set_open_block_func(ext, try_opening_code_block);
+  cmark_syntax_extension_set_match_block_func(ext, match_code_block);
 
   return ext;
 }
