@@ -632,6 +632,12 @@ int cmark_inline_parser_get_offset(cmark_inline_parser *parser);
 CMARK_GFM_EXPORT
 void cmark_inline_parser_set_offset(cmark_inline_parser *parser, int offset);
 
+/** Consume number of bytes in the chunk being processed by the given inline parser,
+ * adjusting lines based on newlines consumed.
+ */
+CMARK_GFM_EXPORT
+void cmark_inline_parser_consume(cmark_inline_parser *parser, int len);
+
 /** Gets the cmark_chunk being operated on by the given inline parser.
  * Use cmark_inline_parser_get_offset to get our current position in the chunk.
  */

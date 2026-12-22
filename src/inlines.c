@@ -316,6 +316,16 @@ static void adjust_subj_node_newlines(subject *subj, cmark_node *node, int match
   }
 }
 
+void cmark_inline_parser_consume(cmark_inline_parser *parser, int len) {
+  int since_newline = 0;
+  int newlines = count_newlines(parser, parser->pos, len, &since_newline);
+  parser->pos += len;
+  if (newlines) {
+    parser->line += newlines;
+    parser->column_offset = -parser->pos + since_newline;
+  }
+}
+
 // Try to process a backtick code span that began with a
 // span of ticks of length openticklength length (already
 // parsed).  Return 0 if you don't find matching closing
