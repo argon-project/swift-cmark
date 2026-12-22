@@ -8,6 +8,14 @@ See @ref Foo for details.
 <p>See <a href="ref:Foo">Foo</a> for details.</p>
 ````````````````````````````````
 
+`@ref` accepts a quoted string.
+
+```````````````````````````````` example
+See @ref Foo "foo bar" for details.
+.
+<p>See <a href="ref:Foo">foo bar</a> for details.</p>
+````````````````````````````````
+
 Trailing punctuation is not part of the argument.
 
 ```````````````````````````````` example
@@ -28,6 +36,12 @@ As shown in @cite knuth84, it works.
 @a one @e two @em three
 .
 <p><em>one</em> <em>two</em> <em>three</em></p>
+````````````````````````````````
+
+```````````````````````````````` example
+@b bolddd @b fat more.
+.
+<p><strong>bolddd</strong> <strong>fat</strong> more.</p>
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -76,12 +90,28 @@ Commands inside code spans are not parsed.
 <p><code>@ref Foo</code></p>
 ````````````````````````````````
 
-Commands inside link text are not parsed.
+References inside link text are not parsed.
 
 ```````````````````````````````` example
 [see @ref Foo](https://example.com)
 .
 <p><a href="https://example.com">see @ref Foo</a></p>
+````````````````````````````````
+
+Citations inside link text are not parsed.
+
+```````````````````````````````` example
+[see @cite Foo](https://example.com)
+.
+<p><a href="https://example.com">see @cite Foo</a></p>
+````````````````````````````````
+
+But formatting commands inside link text are not parsed.
+
+```````````````````````````````` example
+[see @b bold and @c rawr @p param @e em and @a a](https://example.com)
+.
+<p><a href="https://example.com">see <strong>bold</strong> and <code>rawr</code> <code>param</code> <em>em</em> and <em>a</em></a></p>
 ````````````````````````````````
 
 An at sign in the middle of a word is not a command.
@@ -172,6 +202,289 @@ An @scheme without a URI path is not turned into a URI.
 [x]: @ref
 .
 <p><a href="@ref">x</a></p>
+````````````````````````````````
+
+## Link spans
+
+The basic form:
+
+```````````````````````````````` example
+@link foo bar @endlink
+.
+<p><a href="link:foo">bar</a></p>
+````````````````````````````````
+
+With backslashes:
+
+```````````````````````````````` example
+\link foo bar \endlink
+.
+<p><a href="link:foo">bar</a></p>
+````````````````````````````````
+
+Mixed spellings:
+
+```````````````````````````````` example
+@link foo bar \endlink
+.
+<p><a href="link:foo">bar</a></p>
+````````````````````````````````
+
+Several words, inside running text:
+
+```````````````````````````````` example
+See @link foo the bar @endlink now.
+.
+<p>See <a href="link:foo">the bar</a> now.</p>
+````````````````````````````````
+
+Without text, the name is shown:
+
+```````````````````````````````` example
+@link foo @endlink
+.
+<p><a href="link:foo">foo</a></p>
+````````````````````````````````
+
+A qualified name:
+
+```````````````````````````````` example
+@link Foo::bar() the bar @endlink
+.
+<p><a href="link:Foo::bar()">the bar</a></p>
+````````````````````````````````
+
+Text that wraps:
+
+```````````````````````````````` example
+@link foo the
+bar @endlink baz
+.
+<p><a href="link:foo">the
+bar</a> baz</p>
+````````````````````````````````
+
+Text on the next line:
+
+```````````````````````````````` example
+@link foo
+bar
+@endlink
+.
+<p><a href="link:foo">bar</a></p>
+````````````````````````````````
+
+Two links in one paragraph:
+
+```````````````````````````````` example
+@link a b @endlink and @link c d @endlink
+.
+<p><a href="link:a">b</a> and <a href="link:c">d</a></p>
+````````````````````````````````
+
+Punctuation around it:
+
+```````````````````````````````` example
+(@link foo bar @endlink).
+.
+<p>(<a href="link:foo">bar</a>).</p>
+````````````````````````````````
+
+Markup in the text stays literal:
+
+```````````````````````````````` example
+@link foo the *bar* @endlink
+.
+<p><a href="link:foo">the *bar*</a></p>
+````````````````````````````````
+
+Text is escaped:
+
+```````````````````````````````` example
+@link foo a < b @endlink
+.
+<p><a href="link:foo">a &lt; b</a></p>
+````````````````````````````````
+
+Another command in the text prevents the link:
+
+```````````````````````````````` example
+@link foo the @c bar @endlink
+.
+<p>@link foo the <code>bar</code> @endlink</p>
+````````````````````````````````
+
+No closer:
+
+```````````````````````````````` example
+@link foo bar
+.
+<p>@link foo bar</p>
+````````````````````````````````
+
+No opener:
+
+```````````````````````````````` example
+bar @endlink
+.
+<p>bar @endlink</p>
+````````````````````````````````
+
+No name:
+
+```````````````````````````````` example
+@link @endlink
+.
+<p>@link @endlink</p>
+````````````````````````````````
+
+A link can't span paragraphs:
+
+```````````````````````````````` example
+@link foo bar
+
+@endlink
+.
+<p>@link foo bar</p>
+<p>@endlink</p>
+````````````````````````````````
+
+Not after a letter:
+
+```````````````````````````````` example
+a@link foo bar @endlink
+.
+<p>a@link foo bar @endlink</p>
+````````````````````````````````
+
+Not inside a link text:
+
+```````````````````````````````` example
+[@link foo bar @endlink](url)
+.
+<p><a href="url">@link foo bar @endlink</a></p>
+````````````````````````````````
+
+## Images
+
+Without a caption:
+
+```````````````````````````````` example
+@image html a.png
+.
+<p><img src="a.png" alt="" /></p>
+````````````````````````````````
+
+With a caption:
+
+```````````````````````````````` example
+@image html a.png "A caption"
+.
+<p><img src="a.png" alt="A caption" /></p>
+````````````````````````````````
+
+With a backslash:
+
+```````````````````````````````` example
+\image html a.png "A caption"
+.
+<p><img src="a.png" alt="A caption" /></p>
+````````````````````````````````
+
+A path:
+
+```````````````````````````````` example
+@image html img/a-b.png "A"
+.
+<p><img src="img/a-b.png" alt="A" /></p>
+````````````````````````````````
+
+The size is dropped:
+
+```````````````````````````````` example
+@image html a.png "A" width=300px
+.
+<p><img src="a.png" alt="A" /></p>
+````````````````````````````````
+
+Width and height:
+
+```````````````````````````````` example
+@image html a.png "A" width=300px height=20%
+.
+<p><img src="a.png" alt="A" /></p>
+````````````````````````````````
+
+A size without a caption:
+
+```````````````````````````````` example
+@image html a.png width=300px
+.
+<p><img src="a.png" alt="" /></p>
+````````````````````````````````
+
+Options are ignored:
+
+```````````````````````````````` example
+@image{inline} html a.png "A"
+.
+<p><img src="a.png" alt="A" /></p>
+````````````````````````````````
+
+Inside running text:
+
+```````````````````````````````` example
+See @image html a.png "A" here.
+.
+<p>See <img src="a.png" alt="A" /> here.</p>
+````````````````````````````````
+
+Markup in the caption stays literal:
+
+```````````````````````````````` example
+@image html a.png "the *bar*"
+.
+<p><img src="a.png" alt="the *bar*" /></p>
+````````````````````````````````
+
+The caption is escaped:
+
+```````````````````````````````` example
+@image html a.png "a < b"
+.
+<p><img src="a.png" alt="a &lt; b" /></p>
+````````````````````````````````
+
+An unclosed caption is text:
+
+```````````````````````````````` example
+@image html a.png "A
+.
+<p><img src="a.png" alt="" /> &quot;A</p>
+````````````````````````````````
+
+Inside a link:
+
+```````````````````````````````` example
+[@image html a.png "A"](url)
+.
+<p><a href="url"><img src="a.png" alt="A" /></a></p>
+````````````````````````````````
+
+Simpler version:
+
+```````````````````````````````` example
+@image i.svg
+.
+<p><img src="i.svg" alt="" /></p>
+````````````````````````````````
+
+Not after a letter:
+
+```````````````````````````````` example
+a@image html a.png
+.
+<p>a@image html a.png</p>
 ````````````````````````````````
 
 ## Inline code spans
