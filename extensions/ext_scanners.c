@@ -4939,6 +4939,127 @@ matched:
   return (bufsize_t)(p - start);
 }
 
+bufsize_t _scan_doxygen_block_command(const unsigned char *p, void* ctx)
+{
+  doxygen_command *command = (doxygen_command *)ctx;
+  const unsigned char *marker = NULL;
+  const unsigned char *start = p;
+  const unsigned char *name_end = NULL;
+
+#line 4585 "extensions/ext_scanners.c"
+const unsigned char *yyt1;
+const unsigned char *yyt2;
+const unsigned char *yyt3;
+const unsigned char *yyt4;
+const unsigned char *yyt5;
+const unsigned char *yyt6;
+const unsigned char *yyt7;
+const unsigned char *yyt8;
+const unsigned char *yyt9;
+#line 173 "extensions/ext_scanners.re"
+
+
+#line 4598 "extensions/ext_scanners.c"
+{
+  unsigned char yych;
+  unsigned int yyaccept = 0;
+  yych = *p;
+  switch (yych) {
+    case '@':
+    case '\\': goto yy182;
+    default: goto yy180;
+  }
+yy180:
+  ++p;
+yy181:
+#line 179 "extensions/ext_scanners.re"
+  { return 0; }
+#line 4613 "extensions/ext_scanners.c"
+yy182:
+  yyaccept = 0;
+  yych = *(marker = ++p);
+  switch (yych) {
+    case 'A':
+    case 'a': goto yy183;
+    case 'L':
+    case 'l': goto yy185;
+    default: goto yy181;
+  }
+yy183:
+  yych = *++p;
+  switch (yych) {
+    case 'R':
+    case 'r': goto yy186;
+    default: goto yy184;
+  }
+yy184:
+  p = marker;
+  if (yyaccept == 0) goto yy181;
+  else goto yy189;
+yy185:
+  yych = *++p;
+  switch (yych) {
+    case 'I':
+    case 'i': goto yy187;
+    default: goto yy184;
+  }
+yy186:
+  yych = *++p;
+  switch (yych) {
+    case 'G':
+    case 'g': goto yy187;
+    default: goto yy184;
+  }
+yy187:
+  yych = *++p;
+  switch (yych) {
+    case '\t':
+    case '\n':
+    case '\v':
+    case '\f':
+    case ' ':
+      yyt1 = p;
+      goto yy188;
+    case '\r':
+      yyt1 = p;
+      goto yy190;
+    default: goto yy184;
+  }
+yy188:
+  yyaccept = 1;
+  yych = *(marker = ++p);
+  switch (yych) {
+    case '\t':
+    case '\n':
+    case '\v':
+    case '\f':
+    case ' ': goto yy188;
+    case '\r': goto yy190;
+    default: goto yy189;
+  }
+yy189:
+  name_end = yyt1;
+#line 175 "extensions/ext_scanners.re"
+  {
+      command->kind = DOXYGEN_COMMAND_LIST_ITEM;
+      command->argument.start = (bufsize_t)(p - start);
+      goto matched;
+    }
+#line 4683 "extensions/ext_scanners.c"
+yy190:
+  yych = *++p;
+  switch (yych) {
+    case '\n': goto yy188;
+    default: goto yy184;
+  }
+}
+#line 181 "extensions/ext_scanners.re"
+
+matched:
+  command->name_end = (bufsize_t)(name_end - start);
+  return (bufsize_t)(p - start);
+}
+
 // returns the total length up to and including the closer, 0 if not an opener;
 // if the opener matches but no closer follows, returns 0 and leaves content_end at -1
 bufsize_t _scan_doxygen_raw_span_command(const unsigned char *p, void *ctx)

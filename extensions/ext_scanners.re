@@ -164,6 +164,26 @@ matched:
   return (bufsize_t)(p - start);
 }
 
+bufsize_t _scan_doxygen_block_command(const unsigned char *p, void* ctx)
+{
+  doxygen_command *command = (doxygen_command *)ctx;
+  const unsigned char *marker = NULL;
+  const unsigned char *start = p;
+  const unsigned char *name_end = NULL;
+  /*!stags:re2c format = 'const unsigned char *@@;\n'; */
+  /*!re2c
+    [\\@] ('li' | 'arg') @name_end (spacechar|newline)+ {
+      command->kind = DOXYGEN_COMMAND_LIST_ITEM;
+      command->argument.start = (bufsize_t)(p - start);
+      goto matched;
+    }
+    * { return 0; }
+  */
+matched:
+  command->name_end = (bufsize_t)(name_end - start);
+  return (bufsize_t)(p - start);
+}
+
 // returns the total length up to and including the closer, 0 if not an opener;
 // if the opener matches but no closer follows, returns 0 and leaves content_end at -1
 bufsize_t _scan_doxygen_raw_span_command(const unsigned char *p, void *ctx)

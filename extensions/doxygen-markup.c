@@ -139,7 +139,7 @@ static cmark_node *match_inline(
 
 static cmark_node_internal_flags CMARK_NODE__DOXYGEN_CODE_IS_RAW_TEXT;
 
-static cmark_node *try_opening_code_block(
+static cmark_node *try_opening_block(
   cmark_syntax_extension *self,
   int indented,
   cmark_parser *parser,
@@ -152,27 +152,47 @@ static cmark_node *try_opening_code_block(
   }
   int first_nonspace = cmark_parser_get_first_nonspace(parser);
   doxygen_command command = { .kind = DOXYGEN_COMMAND_TYPE_BLOCK | DOXYGEN_COMMAND_FLAG_IS_CODE };
-  scan_doxygen_raw_span_command(input, len, first_nonspace, &command);
+  bufsize_t scanned = scan_doxygen_raw_span_command(input, len, first_nonspace, &command);
   if (command.is_open == false || command.argument.start == 0) {
     // already closed on the same line (so leave to inline) or no opener (well nothing to do)
-    return NULL;
+    command = (doxygen_command) { 0 };
+    if ((scanned = scan_doxygen_block_command(input, len, first_nonspace, &command)) == 0) {
+      return NULL;
+    }
+  }
+  assert((command.kind & DOXYGEN_COMMAND_TYPE_MASK) == DOXYGEN_COMMAND_TYPE_BLOCK);
+
+  if (command.kind == DOXYGEN_COMMAND_LIST_ITEM &&
+      (parent_container->type != CMARK_NODE_LIST || parent_container->as.list.bullet_char != '@')
+  ) {
+    parent_container = cmark_parser_add_child(parser, parent_container, CMARK_NODE_LIST, first_nonspace + 1);
+    parent_container->as.list = (cmark_list) {
+      .list_type = CMARK_BULLET_LIST,
+      .bullet_char = '@'
+    };
   }
 
   cmark_node *node = cmark_parser_add_child(
-    parser, parent_container, CMARK_NODE_CODE_BLOCK, first_nonspace + 1);
+    parser, parent_container, cmark_node_type_from_doxygen(command.kind), first_nonspace + 1);
 
-  cmark_node_set_syntax_extension(node, self);
+  if (command.kind & DOXYGEN_COMMAND_FLAG_IS_CODE) {
+    cmark_node_set_syntax_extension(node, self);
+    bufsize_t extension_length = command.optional_argument.end - command.optional_argument.start;
 
-  bufsize_t extension_length = command.optional_argument.end - command.optional_argument.start;
-
-  if (command.kind == DOXYGEN_COMMAND_VERBATIM_AS_BLOCK) {
-    node->flags |= CMARK_NODE__DOXYGEN_CODE_IS_RAW_TEXT;
-    node->as.code.info = cmark_chunk_literal("text");
-  } else if (extension_length > 0) {
-    cmark_strbuf info;
-    cmark_strbuf_init(parser->mem, &info, extension_length + 1);
-    cmark_strbuf_put(&info, input + first_nonspace + command.optional_argument.start, extension_length);
-    node->as.code.info = cmark_chunk_buf_detach(&info);
+    if (command.kind == DOXYGEN_COMMAND_VERBATIM_AS_BLOCK) {
+      node->flags |= CMARK_NODE__DOXYGEN_CODE_IS_RAW_TEXT;
+      node->as.code.info = cmark_chunk_literal("text");
+    } else if (extension_length > 0) {
+      cmark_strbuf info;
+      cmark_strbuf_init(parser->mem, &info, extension_length + 1);
+      cmark_strbuf_put(&info, input + first_nonspace + command.optional_argument.start, extension_length);
+      node->as.code.info = cmark_chunk_buf_detach(&info);
+    }
+  } else if (command.kind == DOXYGEN_COMMAND_LIST_ITEM) {
+    node->as.list = (cmark_list) {
+      .marker_offset = cmark_parser_get_indent(parser),
+      .padding =  command.argument.start,
+    };
   }
 
   // consume the opener line
@@ -185,7 +205,7 @@ static cmark_node *try_opening_code_block(
   return node;
 }
 
-static int match_code_block(cmark_syntax_extension *self, cmark_parser *parser,
+static int match_block(cmark_syntax_extension *self, cmark_parser *parser,
                             unsigned char *input, int len, cmark_node *container) {
   (void)self;
   (void)len;
@@ -227,8 +247,8 @@ cmark_syntax_extension *create_doxygen_markup_commands_extension(void) {
   // Block stuff (solely for @code / @endcode and @verbatim / @endverbatim)
 
   cmark_register_node_flag(&CMARK_NODE__DOXYGEN_CODE_IS_RAW_TEXT);
-  cmark_syntax_extension_set_open_block_func(ext, try_opening_code_block);
-  cmark_syntax_extension_set_match_block_func(ext, match_code_block);
+  cmark_syntax_extension_set_open_block_func(ext, try_opening_block);
+  cmark_syntax_extension_set_match_block_func(ext, match_block);
 
   return ext;
 }

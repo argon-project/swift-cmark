@@ -851,3 +851,315 @@ Empty block (check: finalize may leave a lone newline):
 <pre><code>
 </code></pre>
 ````````````````````````````````
+
+## List items
+
+Basic @li list:
+
+```````````````````````````````` example
+@li one
+@li two
+.
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+````````````````````````````````
+
+Backslash prefix:
+
+```````````````````````````````` example
+\li one
+\li two
+.
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+````````````````````````````````
+
+@arg is the same as @li:
+
+```````````````````````````````` example
+@arg one
+@arg two
+.
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+````````````````````````````````
+
+@li and @arg share a list:
+
+```````````````````````````````` example
+@li one
+\arg two
+.
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+````````````````````````````````
+
+The next line continues the item:
+
+```````````````````````````````` example
+@li one
+two
+@li three
+.
+<ul>
+<li>one
+two</li>
+<li>three</li>
+</ul>
+````````````````````````````````
+
+Interrupts a paragraph:
+
+```````````````````````````````` example
+text
+@li one
+.
+<p>text</p>
+<ul>
+<li>one</li>
+</ul>
+````````````````````````````````
+
+Blank line ends the item:
+
+```````````````````````````````` example
+@li one
+
+text
+.
+<ul>
+<li>one</li>
+</ul>
+<p>text</p>
+````````````````````````````````
+
+Blank line between items makes the list loose:
+
+```````````````````````````````` example
+@li one
+
+@li two
+.
+<ul>
+<li>
+<p>one</p>
+</li>
+<li>
+<p>two</p>
+</li>
+</ul>
+````````````````````````````````
+
+Indented paragraph belongs to the item:
+
+```````````````````````````````` example
+@li one
+
+    two
+.
+<ul>
+<li>
+<p>one</p>
+<p>two</p>
+</li>
+</ul>
+````````````````````````````````
+
+Blanks after the command count as indentation:
+
+```````````````````````````````` example
+@li   one
+
+      two
+.
+<ul>
+<li>
+<p>one</p>
+<p>two</p>
+</li>
+</ul>
+````````````````````````````````
+
+Indented command:
+
+```````````````````````````````` example
+  @li one
+  @li two
+.
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+````````````````````````````````
+
+Indented command needs the full indentation after it:
+
+```````````````````````````````` example
+  @li one
+
+    two
+.
+<ul>
+<li>one</li>
+</ul>
+<pre><code>two
+</code></pre>
+````````````````````````````````
+
+Four spaces are indented code:
+
+```````````````````````````````` example
+    @li one
+.
+<pre><code>@li one
+</code></pre>
+````````````````````````````````
+
+Nested list:
+
+```````````````````````````````` example
+@li one
+    @li two
+@li three
+.
+<ul>
+<li>one
+<ul>
+<li>two</li>
+</ul>
+</li>
+<li>three</li>
+</ul>
+````````````````````````````````
+
+Nested Markdown list:
+
+```````````````````````````````` example
+@li one
+    - two
+.
+<ul>
+<li>one
+<ul>
+<li>two</li>
+</ul>
+</li>
+</ul>
+````````````````````````````````
+
+Doesn't continue a Markdown list:
+
+```````````````````````````````` example
+- one
+@li two
+.
+<ul>
+<li>one</li>
+</ul>
+<ul>
+<li>two</li>
+</ul>
+````````````````````````````````
+
+Isn't continued by a Markdown list:
+
+```````````````````````````````` example
+@li one
+- two
+.
+<ul>
+<li>one</li>
+</ul>
+<ul>
+<li>two</li>
+</ul>
+````````````````````````````````
+
+Inlines are parsed inside:
+
+```````````````````````````````` example
+@li *one* @p two
+.
+<ul>
+<li><em>one</em> <code>two</code></li>
+</ul>
+````````````````````````````````
+
+@code inside an item:
+
+```````````````````````````````` example
+@li one
+    @code
+    x
+    @endcode
+@li two
+.
+<ul>
+<li>
+<p>one</p>
+<pre><code>x
+</code></pre>
+</li>
+<li>
+<p>two</p>
+</li>
+</ul>
+````````````````````````````````
+
+Inside a block quote:
+
+```````````````````````````````` example
+> @li one
+> @li two
+.
+<blockquote>
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+</blockquote>
+````````````````````````````````
+
+Empty item:
+
+```````````````````````````````` example
+@li
+@li two
+.
+<ul>
+<li></li>
+<li>two</li>
+</ul>
+````````````````````````````````
+
+Word boundary:
+
+```````````````````````````````` example
+@list one
+.
+<p>@list one</p>
+````````````````````````````````
+
+Word boundary (arg):
+
+```````````````````````````````` example
+@args one
+.
+<p>@args one</p>
+````````````````````````````````
+
+Only at the start of a line:
+
+```````````````````````````````` example
+one @li two
+.
+<p>one @li two</p>
+````````````````````````````````

@@ -27,6 +27,9 @@ typedef enum {
   /// An `image` command
   DOXYGEN_COMMAND_IMAGE     = DOXYGEN_COMMAND_TYPE_INLINE | 0x0003,
 
+  /// An `arg` or `li` command
+  DOXYGEN_COMMAND_LIST_ITEM = DOXYGEN_COMMAND_TYPE_BLOCK | 0x0004,
+
   /// A `ref` command
   DOXYGEN_COMMAND_REFERENCE = DOXYGEN_COMMAND_TYPE_INLINE | DOXYGEN_COMMAND_FLAG_IS_LINK | 0x0001,
 
@@ -70,6 +73,7 @@ static inline cmark_node_type cmark_node_type_from_doxygen(doxygen_command_kind 
     case DOXYGEN_COMMAND_EMPHASIS: return CMARK_NODE_EMPH;
     case DOXYGEN_COMMAND_STRONG: return CMARK_NODE_STRONG;
     case DOXYGEN_COMMAND_IMAGE: return CMARK_NODE_IMAGE;
+    case DOXYGEN_COMMAND_LIST_ITEM: return CMARK_NODE_ITEM;
     default:
       switch (kind & DOXYGEN_COMMAND_TYPE_MASK) {
         case DOXYGEN_COMMAND_TYPE_INLINE:
